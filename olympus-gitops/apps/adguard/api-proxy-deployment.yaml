@@ -20,6 +20,8 @@ spec:
       labels:
         app.kubernetes.io/name: adguard-api-proxy
         app.kubernetes.io/part-of: adguard
+      annotations:
+        olympus.tylerdalton.dev/config-revision: "2"
 
     spec:
       affinity:
