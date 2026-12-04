@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: adguard-api-proxy
+  namespace: adguard
+data:
+  default.conf: |
+    map $host $adguard_backend {
+        default "";
+        adguard-01-api.k8s.tylerdalton.dev adguard-01-web.adguard.svc.cluster.local;
+        adguard-02-api.k8s.tylerdalton.dev adguard-02-web.adguard.svc.cluster.local;
+    }
+
+    server {
+        listen 8080 default_server;
+        server_name _;
+        return 444;
+    }
+
+    server {
+        listen 8080;
+        server_name
+            adguard-01-api.k8s.tylerdalton.dev
+            adguard-02-api.k8s.tylerdalton.dev;
+
+        resolver 10.43.0.10 valid=30s ipv6=off;
+
+        auth_basic "Olympus DNS Monitoring";
+        auth_basic_user_file /etc/nginx/auth/htpasswd;
+
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header Host $adguard_backend;
+
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 15s;
+
+        location = /control/status {
+            limit_except GET {
+                deny all;
+            }
+            proxy_pass http://$adguard_backend:80;
+        }
+
+        location = /control/stats {
+            limit_except GET {
+                deny all;
+            }
+            proxy_pass http://$adguard_backend:80;
+        }
+
+        location = /control/filtering/status {
+            limit_except GET {
+                deny all;
+            }
+            proxy_pass http://$adguard_backend:80;
+        }
+
+        location / {
+            return 403;
+        }
+    }
+
+    server {
+        listen 8081;
+        location = /healthz {
+            return 200 "OK\n";
+        }
+        location / {
+            return 404;
+        }
+    }
