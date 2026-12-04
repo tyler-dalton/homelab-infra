@@ -8,3 +8,5 @@ resources:
   - statefulsets.yaml
   - services.yaml
   - httproute.yaml
+  - sync-sealedsecret.yaml
+  - sync-deployment.yaml
