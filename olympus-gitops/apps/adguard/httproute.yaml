@@ -1,0 +1,20 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: adguard-01
+  namespace: adguard
+spec:
+  parentRefs:
+    - name: olympus
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - adguard-01.k8s.tylerdalton.dev
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: adguard-01-web
+          port: 80
