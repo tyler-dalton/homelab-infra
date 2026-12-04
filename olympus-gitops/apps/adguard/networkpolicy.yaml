@@ -1,0 +1,72 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: adguard-backend-ingress
+  namespace: adguard
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: adguard
+
+  ingress:
+    # Preserve ordinary DNS resolution.
+    - fromEntities:
+        - all
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: TCP
+            - port: "53"
+              protocol: UDP
+
+    # Permit only designated management workloads.
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: oauth2-proxy
+
+        - matchLabels:
+            app.kubernetes.io/name: adguardhome-sync
+
+        - matchLabels:
+            app.kubernetes.io/name: adguard-api-proxy
+
+      toPorts:
+        - ports:
+            - port: "80"
+              protocol: TCP
+
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: adguard-proxy-ingress
+  namespace: adguard
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values:
+          - oauth2-proxy
+          - adguard-api-proxy
+
+  ingress:
+    # Allow Gateway API traffic through Cilium Envoy.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "4180"
+              protocol: TCP
+            - port: "8080"
+              protocol: TCP
+
+    # Preserve node-originated health probes.
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "4180"
+              protocol: TCP
+            - port: "8081"
+              protocol: TCP
