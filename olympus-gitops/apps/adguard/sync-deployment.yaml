@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adguardhome-sync
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  labels:
+    app.kubernetes.io/name: adguardhome-sync
+    app.kubernetes.io/part-of: adguard
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: adguardhome-sync
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: adguardhome-sync
+        app.kubernetes.io/part-of: adguard
+    spec:
+      containers:
+        - name: adguardhome-sync
+          image: ghcr.io/bakito/adguardhome-sync:v0.9.4
+          imagePullPolicy: IfNotPresent
+          args:
+            - run
+
+          envFrom:
+            - secretRef:
+                name: adguard-sync-credentials
+
+          env:
+            - name: ORIGIN_URL
+              value: "http://adguard-01-web.adguard.svc.cluster.local"
+
+            - name: REPLICA1_URL
+              value: "http://adguard-02-web.adguard.svc.cluster.local"
+
+            - name: CRON
+              value: "*/5 * * * *"
+
+            - name: RUN_ON_START
+              value: "true"
+
+            - name: LOG_LEVEL
+              value: "info"
+
+            - name: API_PORT
+              value: "8080"
+
+            - name: FEATURES_DNS_SERVER_CONFIG
+              value: "true"
+
+            - name: FEATURES_DNS_ACCESS_LISTS
+              value: "true"
+
+            - name: FEATURES_DNS_REWRITES
+              value: "true"
+
+            - name: FEATURES_GENERAL_SETTINGS
+              value: "true"
+
+            - name: FEATURES_QUERY_LOG_CONFIG
+              value: "true"
+
+            - name: FEATURES_STATS_CONFIG
+              value: "true"
+
+            - name: FEATURES_CLIENT_SETTINGS
+              value: "true"
+
+            - name: FEATURES_SERVICES
+              value: "true"
+
+            - name: FEATURES_DHCP_SERVER_CONFIG
+              value: "false"
+
+            - name: FEATURES_DHCP_STATIC_LEASES
+              value: "false"
+
+            - name: FEATURES_TLS_CONFIG
+              value: "false"
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
