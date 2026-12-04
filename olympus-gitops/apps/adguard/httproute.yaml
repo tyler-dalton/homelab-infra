@@ -22,7 +22,7 @@ spec:
       backendRefs:
         - group: ""
           kind: Service
-          name: adguard-01-web
+          name: adguard-01-oauth2-proxy
           port: 80
           weight: 1
 ---
@@ -50,6 +50,6 @@ spec:
       backendRefs:
         - group: ""
           kind: Service
-          name: adguard-02-web
+          name: adguard-02-oauth2-proxy
           port: 80
           weight: 1
