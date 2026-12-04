@@ -10,3 +10,7 @@ resources:
   - httproute.yaml
   - sync-sealedsecret.yaml
   - sync-deployment.yaml
+  - ca-configmap.yaml
+  - oidc-sealedsecret.yaml
+  - oauth2-proxy-deployments.yaml
+  - oauth2-proxy-services.yaml
