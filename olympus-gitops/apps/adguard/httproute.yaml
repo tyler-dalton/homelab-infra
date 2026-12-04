@@ -25,3 +25,31 @@ spec:
           name: adguard-01-web
           port: 80
           weight: 1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: adguard-02-https
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: olympus
+      namespace: gateway-system
+      sectionName: k8s-https
+  hostnames:
+    - adguard-02.k8s.tylerdalton.dev
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: adguard-02-web
+          port: 80
+          weight: 1
