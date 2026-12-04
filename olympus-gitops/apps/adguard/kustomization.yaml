@@ -18,3 +18,4 @@ resources:
   - api-proxy-deployment.yaml
   - api-proxy-service.yaml
   - api-proxy-sealedsecret.yaml
+  - networkpolicy.yaml
