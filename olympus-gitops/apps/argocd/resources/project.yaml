@@ -18,3 +18,8 @@ spec:
   namespaceResourceWhitelist:
     - group: '*'
       kind: '*'
+  roles:
+    - name: homarr-reader
+      description: Read-only access to the homarr namespace
+      policies:
+        - p, proj:olympus:homarr-reader, applications, get, olympus/*, allow
