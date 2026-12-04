@@ -14,3 +14,20 @@ spec:
   resources:
     requests:
       storage: 5Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: adguard-02-data
+  namespace: adguard
+  labels:
+    app.kubernetes.io/name: adguard
+    app.kubernetes.io/instance: adguard-02
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  volumeName: adguard-02
+  resources:
+    requests:
+      storage: 5Gi
