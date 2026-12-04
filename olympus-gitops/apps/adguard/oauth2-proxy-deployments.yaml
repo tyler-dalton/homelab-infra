@@ -1,0 +1,201 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adguard-01-oauth2-proxy
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: oauth2-proxy
+    app.kubernetes.io/instance: adguard-01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: oauth2-proxy
+      app.kubernetes.io/instance: adguard-01
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: oauth2-proxy
+        app.kubernetes.io/instance: adguard-01
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - --provider=keycloak-oidc
+            - --client-id=adguard
+            - --oidc-issuer-url=https://keycloak.k8s.tylerdalton.dev/realms/olympus
+            - --redirect-url=https://adguard-01.k8s.tylerdalton.dev/oauth2/callback
+            - --upstream=http://adguard-01-web.adguard.svc.cluster.local:80
+            - --http-address=0.0.0.0:4180
+            - --email-domain=*
+            - --allowed-group=/adguard-admins
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            - --reverse-proxy=true
+            - --skip-provider-button=true
+            - --cookie-name=_adguard_01_oauth2
+            - --cookie-secure=true
+            - --cookie-httponly=true
+            - --cookie-samesite=lax
+            - --cookie-expire=8h
+            - --pass-basic-auth=false
+            - --pass-user-headers=false
+            - --pass-access-token=false
+            - --pass-authorization-header=false
+            - --provider-ca-file=/etc/olympus-ca/ca.crt
+
+          env:
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-oidc-credentials
+                  key: client-secret
+
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-oidc-credentials
+                  key: cookie-secret-01
+
+          ports:
+            - name: http
+              containerPort: 4180
+              protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4180
+            periodSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            periodSeconds: 15
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+          volumeMounts:
+            - name: olympus-ca
+              mountPath: /etc/olympus-ca
+              readOnly: true
+
+      volumes:
+        - name: olympus-ca
+          configMap:
+            name: olympus-ca
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: adguard-02-oauth2-proxy
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: oauth2-proxy
+    app.kubernetes.io/instance: adguard-02
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: oauth2-proxy
+      app.kubernetes.io/instance: adguard-02
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: oauth2-proxy
+        app.kubernetes.io/instance: adguard-02
+    spec:
+      containers:
+        - name: oauth2-proxy
+          image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
+          imagePullPolicy: IfNotPresent
+
+          args:
+            - --provider=keycloak-oidc
+            - --client-id=adguard
+            - --oidc-issuer-url=https://keycloak.k8s.tylerdalton.dev/realms/olympus
+            - --redirect-url=https://adguard-02.k8s.tylerdalton.dev/oauth2/callback
+            - --upstream=http://adguard-02-web.adguard.svc.cluster.local:80
+            - --http-address=0.0.0.0:4180
+            - --email-domain=*
+            - --allowed-group=/adguard-admins
+            - --scope=openid profile email
+            - --code-challenge-method=S256
+            - --reverse-proxy=true
+            - --skip-provider-button=true
+            - --cookie-name=_adguard_02_oauth2
+            - --cookie-secure=true
+            - --cookie-httponly=true
+            - --cookie-samesite=lax
+            - --cookie-expire=8h
+            - --pass-basic-auth=false
+            - --pass-user-headers=false
+            - --pass-access-token=false
+            - --pass-authorization-header=false
+            - --provider-ca-file=/etc/olympus-ca/ca.crt
+
+          env:
+            - name: OAUTH2_PROXY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-oidc-credentials
+                  key: client-secret
+
+            - name: OAUTH2_PROXY_COOKIE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: adguard-oidc-credentials
+                  key: cookie-secret-02
+
+          ports:
+            - name: http
+              containerPort: 4180
+              protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4180
+            periodSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 4180
+            periodSeconds: 15
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+          volumeMounts:
+            - name: olympus-ca
+              mountPath: /etc/olympus-ca
+              readOnly: true
+
+      volumes:
+        - name: olympus-ca
+          configMap:
+            name: olympus-ca
