@@ -53,3 +53,64 @@ spec:
           name: adguard-02-oauth2-proxy
           port: 4180
           weight: 1
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: adguard-01-api-https
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: olympus
+      namespace: gateway-system
+      sectionName: k8s-https
+
+  hostnames:
+    - adguard-01-api.k8s.tylerdalton.dev
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: adguard-api-proxy
+          port: 8080
+          weight: 1
+
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: adguard-02-api-https
+  namespace: adguard
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: olympus
+      namespace: gateway-system
+      sectionName: k8s-https
+
+  hostnames:
+    - adguard-02-api.k8s.tylerdalton.dev
+
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: adguard-api-proxy
+          port: 8080
+          weight: 1
