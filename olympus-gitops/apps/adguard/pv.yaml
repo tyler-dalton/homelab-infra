@@ -25,3 +25,31 @@ spec:
               operator: In
               values:
                 - argus
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: adguard-02
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    app.kubernetes.io/name: adguard
+    app.kubernetes.io/instance: adguard-02
+spec:
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  volumeMode: Filesystem
+  local:
+    path: /var/lib/olympus-storage/adguard-02
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/hostname
+              operator: In
+              values:
+                - daedalus
