@@ -53,3 +53,59 @@ spec:
       port: 80
       targetPort: 80
       protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adguard-02-headless
+  namespace: adguard
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: adguard
+    app.kubernetes.io/instance: adguard-02
+  ports:
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adguard-02-dns
+  namespace: adguard
+  annotations:
+    lbipam.cilium.io/ips: "192.168.33.22"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Cluster
+  selector:
+    app.kubernetes.io/name: adguard
+    app.kubernetes.io/instance: adguard-02
+  ports:
+    - name: dns-tcp
+      port: 53
+      targetPort: 53
+      protocol: TCP
+    - name: dns-udp
+      port: 53
+      targetPort: 53
+      protocol: UDP
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: adguard-02-web
+  namespace: adguard
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: adguard
+    app.kubernetes.io/instance: adguard-02
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      protocol: TCP
