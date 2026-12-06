@@ -70,3 +70,20 @@ spec:
               protocol: TCP
             - port: "8081"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: adguard-sync-ingress
+  namespace: adguard
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: adguardhome-sync
+  ingress:
+    - fromEntities:
+        - host
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
