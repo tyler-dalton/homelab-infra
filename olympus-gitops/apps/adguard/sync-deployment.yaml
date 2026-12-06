@@ -28,10 +28,6 @@ spec:
           args:
             - run
 
-          envFrom:
-            - secretRef:
-                name: adguard-sync-credentials
-
           env:
             - name: ORIGIN_URL
               value: "http://adguard-01-web.adguard.svc.cluster.local"
