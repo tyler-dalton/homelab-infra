@@ -98,7 +98,7 @@ metadata:
     app.kubernetes.io/instance: adguard-02
 spec:
   serviceName: adguard-02-headless
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app.kubernetes.io/name: adguard
