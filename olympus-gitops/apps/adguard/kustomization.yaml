@@ -2,19 +2,19 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  - namespace.yaml
-  - pv.yaml
-  - pvc.yaml
-  - statefulsets.yaml
-  - services.yaml
-  - httproute.yaml
-  - sync-deployment.yaml
-  - ca-configmap.yaml
-  - oidc-sealedsecret.yaml
-  - oauth2-proxy-deployments.yaml
-  - oauth2-proxy-services.yaml
-  - api-proxy-configmap.yaml
-  - api-proxy-deployment.yaml
-  - api-proxy-service.yaml
-  - api-proxy-sealedsecret.yaml
-  - networkpolicy.yaml
+  - resources/namespace.yaml
+  - resources/pv.yaml
+  - resources/pvc.yaml
+  - resources/statefulsets.yaml
+  - resources/services.yaml
+  - resources/httproute.yaml
+  - resources/sync-deployment.yaml
+  - resources/ca-configmap.yaml
+  - resources/oidc-sealedsecret.yaml
+  - resources/oauth2-proxy-deployments.yaml
+  - resources/oauth2-proxy-services.yaml
+  - resources/api-proxy-configmap.yaml
+  - resources/api-proxy-deployment.yaml
+  - resources/api-proxy-service.yaml
+  - resources/api-proxy-sealedsecret.yaml
+  - resources/networkpolicy.yaml
